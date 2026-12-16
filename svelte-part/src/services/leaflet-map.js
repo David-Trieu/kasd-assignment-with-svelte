@@ -1,8 +1,11 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 // @ts-nocheck
 import * as L from "leaflet";
+import { getCurrentWeather } from "./weather.js";
 
-const apiKey = import.meta.env.VITE_OPWAPI
+// Optional: OpenWeatherMap-Key nur fuer die Wetterkarten-Layer (Temperatur, Niederschlag, Wolken).
+const apiKey = import.meta.env.VITE_OPWAPI;
+export const weatherLayersAvailable = Boolean(apiKey);
 
 export class LeafletMap {
     imap = {};
@@ -37,20 +40,24 @@ export class LeafletMap {
             maxZoom: 18,
             attribution: 'Map <a href="https://memomaps.de/">memomaps.de</a> <a href="http://creativecommons.org/licenses/by-sa/2.0/">CC-BY-SA</a>, map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }),
-        Precipitation: L.tileLayer( `https://tile.openweathermap.org/map/precipitation_new/{z}/{x}/{y}.png?appid=${apiKey}`, {
-            maxZoom: 17
-        }),
-        Temperature: L.tileLayer( `https://tile.openweathermap.org/map/temp_new/{z}/{x}/{y}.png?appid=${apiKey}`, {
-            maxZoom: 17
-        }),
-        Clouds: L.tileLayer( `https://tile.openweathermap.org/map/clouds_new/{z}/{x}/{y}.png?appid=${apiKey}`, {
-            maxZoom: 17
-        }),
     };
 
     constructor(id, descriptor, activeLayer = "") {
+        if (weatherLayersAvailable) {
+            Object.assign(this.baseLayers, {
+                Precipitation: L.tileLayer( `https://tile.openweathermap.org/map/precipitation_new/{z}/{x}/{y}.png?appid=${apiKey}`, {
+                    maxZoom: 17
+                }),
+                Temperature: L.tileLayer( `https://tile.openweathermap.org/map/temp_new/{z}/{x}/{y}.png?appid=${apiKey}`, {
+                    maxZoom: 17
+                }),
+                Clouds: L.tileLayer( `https://tile.openweathermap.org/map/clouds_new/{z}/{x}/{y}.png?appid=${apiKey}`, {
+                    maxZoom: 17
+                }),
+            });
+        }
         let defaultLayer = this.baseLayers.Terrain;
-        if (activeLayer) {
+        if (activeLayer && this.baseLayers[activeLayer]) {
             defaultLayer = this.baseLayers[activeLayer];
         }
         this.imap = L.map(id, {
@@ -98,17 +105,11 @@ export class LeafletMap {
         let marker = L.marker([location.lat, location.lng]);
         if (popupText) {
             var popup = L.popup({ autoClose: false, closeOnClick: false });
-            var conditions;
-            const requestUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${location.lat}&lon=${location.lng}&units=metric&appid=${apiKey}`;
-            await fetch(requestUrl, {
-                mode: 'cors'
-            })
-                .then((response) => {
-                    return response.json();
-                })
-                .then((data) => {
-                    conditions = data;});
-            popup.setContent(popupText  + "<br>Weather: " + conditions.weather[0].main + "<br>Temperature: "+ conditions.main.temp + "°C" +"<br><a class='button' href='/summary/"+id +"'>Explore</a>" );
+            const weather = await getCurrentWeather(location.lat, location.lng);
+            const weatherText = weather
+                ? "<br>Weather: " + weather.description + "<br>Temperature: " + weather.temperature + "°C"
+                : "";
+            popup.setContent(popupText + weatherText + "<br><a class='button' href='/summary/" + id + "'>Explore</a>");
             marker.bindPopup(popup);
         }
         if (!this.overlays[layerTitle]) {

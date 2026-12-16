@@ -81,7 +81,7 @@ export const overviewController = {
                 categoryName: category.name,
                 img: POI.img
             }
-            if(loggedInUser.hasAdminRights || loggedInUser._id === POI.createdBy){
+            if(loggedInUser.hasAdminRights || String(loggedInUser._id) === String(POI.createdBy)){
                 await db.poiStore.updatePOI(POI, newPOI);
                 return h.redirect(`/poi/${POI._id}`);
             }

@@ -44,9 +44,12 @@ export const poiController = {
             const loggedInUser = request.auth.credentials;
             const poi = await db.poiStore.getPOIById(request.params.id);
             const oldpoi = await db.poiStore.getPOIById(request.params.id);
-            if(loggedInUser.hasAdminRights || loggedInUser._id === poi.createdBy){
-                await imageStore.deleteImage(poi.img);
-                poi.img = "";
+            // ObjectIds als String vergleichen, === auf zwei ObjectId-Objekten ist immer false
+            if(loggedInUser.hasAdminRights || String(loggedInUser._id) === String(poi.createdBy)){
+                for (const url of poi.img || []) {
+                    await imageStore.deleteImage(url);
+                }
+                poi.img = [];
                 await db.poiStore.updatePOI(oldpoi,poi);
                 return h.redirect(`/poi/${poi._id}`);
             }

@@ -8,6 +8,7 @@ export const apiRoutes = [
     { method: "POST", path: "/api/users", config: userApi.create },
     { method: "DELETE", path: "/api/users", config: userApi.deleteAll },
     { method: "GET", path: "/api/users/one", config: userApi.findOne },
+    { method: "GET", path: "/api/users/{id}", config: userApi.findById },
 
     { method: "GET", path: "/api/pois", config: poiApi.find },
     { method: "POST", path: "/api/users/pois", config: poiApi.create },

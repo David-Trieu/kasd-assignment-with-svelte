@@ -5,6 +5,7 @@
     import PlacemarkMap from "$lib/PlacemarkMap.svelte";
     import {placemarkService} from "../../services/placemarkService.ts";
     import type {Category} from "../../services/placemark-types";
+    import {weatherLayersAvailable} from "../../services/leaflet-map";
 
 
     let categories: Category[];
@@ -27,9 +28,16 @@
         <PlacemarkMap mapName="BasicMap2", layer="OPNV"/>
     </div>
     <div class="column has-text-centered">
-        <h1>Temperature</h1>
-        <PlacemarkMap mapName="TemperatureMap" layer="Temperature"/>
-        <h1>Precipitation</h1>
-        <PlacemarkMap mapName="PrecipitationMap" layer="Precipitation"/>
+        {#if weatherLayersAvailable}
+            <h1>Temperature</h1>
+            <PlacemarkMap mapName="TemperatureMap" layer="Temperature"/>
+            <h1>Precipitation</h1>
+            <PlacemarkMap mapName="PrecipitationMap" layer="Precipitation"/>
+        {:else}
+            <p class="notification">
+                Temperature and precipitation maps need a free OpenWeatherMap key (VITE_OPWAPI).
+                Current weather for each place is shown in the map popups.
+            </p>
+        {/if}
     </div>
 </div>

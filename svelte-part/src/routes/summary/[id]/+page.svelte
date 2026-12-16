@@ -6,9 +6,9 @@
     import {placemarkService} from "../../../services/placemarkService";
     import {goto} from "$app/navigation";
     import {onMount} from "svelte";
+    import {getCurrentWeather} from "../../../services/weather.js";
 
     export let data
-    const apiKey = import.meta.env.VITE_OPWAPI
 
     let fileName:string = "";
     let files: File[];
@@ -31,16 +31,7 @@
         await goto("/explore");
     }
     onMount(async () => {
-        const requestUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${data.poi.location.latitude}&lon=${data.poi.location.longitude}&units=metric&appid=${apiKey}` ;
-        await fetch(requestUrl, {
-            mode: 'cors'
-        })
-            .then((response) => {
-                return response.json();
-            })
-            .then((data) => {
-                conditions = data;
-            });
+        conditions = await getCurrentWeather(data.poi.location.latitude, data.poi.location.longitude);
     });
 
 </script>
@@ -63,10 +54,10 @@
             Category: {data.poi.categoryName}
         </div>
         <div class="subtitle">
-            Weather: {conditions?.weather[0]?.main}
+            Weather: {conditions?.description ?? "–"}
         </div>
         <div class="subtitle">
-            Temperature: {conditions?.main?.temp} °C
+            Temperature: {conditions?.temperature ?? "–"} °C
         </div>
     </div>
 </div>
