@@ -14,7 +14,7 @@ Der Stand des Backends vor der Svelte-Umstellung liegt im Repo [kasd-assignment]
 ## Funktionen
 
 - Orte mit Kategorie, Beschreibung, Koordinaten und Bildern anlegen
-- Interaktive Karte mit Leaflet, Übersicht, Galerie und Wetter am Ort
+- Interaktive Karte mit Leaflet, Übersicht, Galerie und Wetter am Ort (Open-Meteo)
 - Statistiken als Diagramme, zum Beispiel Orte pro Kategorie und Nutzerzahl
 - Registrierung und Login mit JWT
 - REST-API mit Validierung (Joi) und Swagger-Dokumentation
@@ -27,14 +27,18 @@ SvelteKit · TypeScript · Vite · Leaflet · Frappe Charts · Node.js · hapi.j
 
 ## Starten
 
-Backend (benötigt eine `.env` mit MongoDB-URL, Cookie-Passwort und Cloudinary-Zugang):
+Voraussetzung: Node.js und eine laufende MongoDB. Externe Konten sind nicht nötig.
+
+Backend: `hapi-part/.env.example` nach `.env` kopieren und ein Cookie-Passwort mit mindestens 32 Zeichen eintragen.
 
 ```bash
 cd hapi-part && npm install && npm run dev
 ```
 
-Frontend:
+Frontend: in `svelte-part/.env` die Backend-Adresse setzen, zum Beispiel `VITE_API_URL=http://localhost:3000`.
 
 ```bash
 cd svelte-part && npm install && npm run dev
 ```
+
+Bilder werden ohne Cloudinary lokal in `hapi-part/public/uploads` gespeichert, das Wetter kommt ohne API-Key von Open-Meteo. Passwörter werden mit bcrypt gehasht. Tests: `npm test` im `hapi-part`, bei laufender MongoDB und laufendem Server.
