@@ -1,5 +1,6 @@
 import {db} from "../model/db.js";
 import {UserCredentialsSpec, UserSpec} from "../model/joi-schemas.js";
+import { checkPassword } from "../model/mongo/user.js";
 
 export const accountsController = {
 
@@ -49,7 +50,7 @@ export const accountsController = {
         handler: async function (request, h) {
             const { email, password } = request.payload;
             const user = await db.userStore.getUserByEmail(email);
-            if (!user || user.password !== password) {
+            if (!(await checkPassword(user, password))) {
                 return h.redirect("/");
             }
             request.cookieAuth.set({ id: user._id });

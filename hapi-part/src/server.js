@@ -72,7 +72,7 @@ async function init() {
         validate: accountsController.validate,
     });
     server.auth.strategy("jwt", "jwt", {
-        key: process.env.cookie_password,
+        key: (process.env.cookie_password || process.env.COOKIE_PASSWORD),
         validate: validate,
         verifyOptions: { algorithms: ["HS256"] }
     });

@@ -7,7 +7,6 @@
 	let errorMessage:string = "";
 
 	async function login() {
-		console.log(`attemting to log in email: ${email} with password: ${password}`);
 		let success = await placemarkService.login(email, password);
 		if (success) {
 			goto("/overview");

@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "./node_modules/.bin/nodemon src/server.js --ignore 'src/models/json/*.json'"
+    "dev": "./node_modules/.bin/nodemon src/server.js --ignore 'src/models/json/*.json'",
+    "test": "mocha --ui tdd --exit 'test/**/*-test.js'"
   },
   "repository": {
     "type": "git",
@@ -30,6 +31,7 @@
     "@hapi/inert": "^7.1.0",
     "@hapi/vision": "^7.0.1",
     "axios": "^1.4.0",
+    "bcryptjs": "^2.4.3",
     "cloudinary": "^1.37.1",
     "dotenv": "^16.0.3",
     "handlebars": "^4.7.7",
