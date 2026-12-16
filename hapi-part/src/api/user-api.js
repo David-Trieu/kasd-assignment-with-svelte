@@ -3,6 +3,7 @@ import { db } from "../model/db.js";
 import {IdSpec, JwtAuth, UserArray, UserCredentialsSpec, UserSpec, UserSpecPlus} from "../model/joi-schemas.js";
 import {validationError} from "./logger.js";
 import { createToken } from "./jwt-utils.js";
+import { checkPassword } from "../model/mongo/user.js";
 
 export const userApi = {
     find: {
@@ -87,7 +88,7 @@ export const userApi = {
                 if (!user) {
                     return Boom.unauthorized("User not found");
                 }
-                if (user.password !== request.payload.password) {
+                if (!(await checkPassword(user, request.payload.password))) {
                     return Boom.unauthorized("Invalid password");
                 }
                 const token = createToken(user);
