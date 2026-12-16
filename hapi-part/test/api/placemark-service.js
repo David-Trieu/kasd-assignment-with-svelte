@@ -28,7 +28,8 @@ export const placemarkService = {
     },
 
     async createPOI(id, poi){
-        const res = await axios.post(`${this.placemarkUrl}/api/users/${id}/pois`, poi);
+        // Die API ordnet den POI dem angemeldeten User zu (JWT), die id wird nicht gebraucht
+        const res = await axios.post(`${this.placemarkUrl}/api/users/pois`, poi);
         return res.data;
     },
 

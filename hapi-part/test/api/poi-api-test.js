@@ -3,6 +3,8 @@ import { assertSubset } from "../test-utils.js";
 import { placemarkService } from "./placemark-service.js";
 import {testpoi, testuser, testPOIs, testuserCredentials} from "../fixtures.js";
 
+const pois = new Array(testPOIs.length);
+
 suite("POI API tests", () => {
 
     setup(async () => {
@@ -15,7 +17,7 @@ suite("POI API tests", () => {
 
         await placemarkService.deleteAllPOIs();
         for (let i = 0; i < testPOIs.length; i += 1) {
-            testPOIs[0] = await placemarkService.createPOI(user._id,testPOIs[i]);
+            pois[i] = await placemarkService.createPOI(user._id, testPOIs[i]);
         }
     });
     teardown(async () => {});
@@ -38,8 +40,8 @@ suite("POI API tests", () => {
     });
 
     test("get a poi", async () => {
-        const returnedPOI = await placemarkService.getPOI(testPOIs[0]._id);
-        assert.deepEqual(testPOIs[0], returnedPOI);
+        const returnedPOI = await placemarkService.getPOI(pois[0]._id);
+        assert.deepEqual(pois[0], returnedPOI);
     });
     test("get a poi - bad id", async () => {
         try {
@@ -54,7 +56,7 @@ suite("POI API tests", () => {
     test("get a poi - deleted poi", async () => {
         await placemarkService.deleteAllPOIs();
         try {
-            const badPOI2 = await placemarkService.getPOI(testPOIs[0]._id);
+            const badPOI2 = await placemarkService.getPOI(pois[0]._id);
             assert.fail("Should not return a response");
         } catch (error) {
             assert(error.response.data.message === "No poi with this id");

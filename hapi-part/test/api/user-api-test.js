@@ -12,7 +12,7 @@ suite("User API tests", () => {
         await placemarkService.authenticate(testuserCredentials);
         await placemarkService.deleteAllUsers();
         for (let i = 0; i < testUsers.length; i += 1) {
-            users[0] = await placemarkService.createUser(testUsers[i]);
+            users[i] = await placemarkService.createUser(testUsers[i]);
         }
         await placemarkService.createUser(testuser);
         await placemarkService.authenticate(testuserCredentials);

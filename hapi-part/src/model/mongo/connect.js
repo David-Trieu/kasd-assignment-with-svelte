@@ -14,6 +14,8 @@ async function seed() {
 export function connectMongo() {
     dotenv.config();
 
+    // Mehrfache Aufrufe (z. B. db.init() in jedem Test-Setup) nicht erneut verbinden
+    if (Mongoose.connection.readyState !== 0) return;
     Mongoose.set("strictQuery", true);
     Mongoose.connect(process.env.db);
     const db = Mongoose.connection;
@@ -28,6 +30,7 @@ export function connectMongo() {
 
     db.once("open", function () {
         console.log(`database connected to ${this.name} on ${this.host}`);
-        seed();
+        // In Tests kein Seeding: es loescht Collections parallel zu den Tests
+        if (process.env.NODE_ENV !== "test") seed();
     });
 }

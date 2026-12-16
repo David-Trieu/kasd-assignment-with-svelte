@@ -4,7 +4,7 @@ import type {Category, outputPOI, POI, User} from "./placemark-types.ts";
 
 
 export const placemarkService = {
-    baseUrl: "https://placemark-1hh1.onrender.com",
+    baseUrl: import.meta.env.VITE_API_URL || "https://placemark-1hh1.onrender.com",
 
     async login(email: string, password: string): Promise<boolean> {
         try {

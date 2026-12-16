@@ -45,6 +45,25 @@ export const userApi = {
         notes: "Returns details of one user",
         response: { schema: UserSpecPlus, failAction: validationError },
     },
+    findById: {
+        auth: {
+            strategy: "jwt",
+        },
+        handler: async function(request, h) {
+            try {
+                const user = await db.userStore.getUserById(request.params.id);
+                if (!user) {
+                    return Boom.notFound("No User with this id");
+                }
+                return user;
+            } catch (err) {
+                return Boom.serverUnavailable("No User with this id");
+            }
+        },
+        tags: ["api"],
+        description: "Get a user by id",
+        response: { schema: UserSpecPlus, failAction: validationError },
+    },
     create: {
         auth: false,
 

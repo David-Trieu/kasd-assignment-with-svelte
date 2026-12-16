@@ -258,3 +258,6 @@ fabric.properties
 # Lokale MongoDB-Daten und IDE-Dateien
 hapi-part/db/
 .idea/
+hapi-part/public/uploads/
+svelte-part/.netlify/
+svelte-part/build/
